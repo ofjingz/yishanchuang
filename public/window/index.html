@@ -4,8 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="一扇窗" />
   <meta name="theme-color" content="#1c5730" />
   <title>一扇窗</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="world-day">
@@ -56,6 +60,11 @@
 
   <!-- 首次进入的轻提示 -->
   <div id="hint" class="hint"></div>
+
+  <!-- 首次联网时显示离线资源准备状态；缓存完成后自动消失 -->
+  <div id="offline-status" class="offline-status" role="status" aria-live="polite">
+    正在准备离线内容…
+  </div>
 
   <!-- 角落声音开关 -->
   <button id="sound-toggle" class="sound-toggle" aria-label="声音开关">

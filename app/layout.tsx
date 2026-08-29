@@ -6,6 +6,19 @@ const description = '在昼与夜之间轻扫、触碰，打开一扇会呼吸�
 export const metadata: Metadata = {
   title: '一扇窗',
   description,
+  manifest: '/window/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: '一扇窗',
+    statusBarStyle: 'black-translucent',
+  },
+  icons: {
+    icon: [
+      { url: '/window/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/window/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: '/window/icons/apple-touch-icon.png',
+  },
   openGraph: {
     title: '一扇窗',
     description,

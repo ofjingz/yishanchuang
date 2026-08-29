@@ -293,6 +293,37 @@ body.world-night .glints { opacity: 0; }
 .hint.show { opacity: 1; }
 body.world-day .hint { color: rgba(30, 62, 34, 0.8); text-shadow: 0 1px 8px rgba(230,246,180,0.4); }
 
+/* ===== 离线 PWA 准备状态 ===== */
+.offline-status {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  top: max(16px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  max-width: calc(100vw - 40px);
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(9, 27, 20, 0.72);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.offline-status[data-state="ready"] { background: rgba(18, 70, 42, 0.78); }
+.offline-status[data-state="error"] { background: rgba(92, 42, 27, 0.82); }
+.offline-status.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, -10px);
+  pointer-events: none;
+}
+
 /* ===== 角落声音开关 ===== */
 .sound-toggle {
   position: absolute;
@@ -320,4 +351,3 @@ body.world-day .sound-toggle { color: rgba(28, 60, 34, 0.65); background: rgba(2
 .sound-toggle .icon-sound { display: none; }
 .sound-toggle.on .icon-sound { display: block; }
 .sound-toggle.on .icon-muted { display: none; }
-

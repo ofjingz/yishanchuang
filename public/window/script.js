@@ -1,6 +1,38 @@
 (function () {
   'use strict';
 
+  // ===== 离线 PWA =====
+  // iPhone 首次联网打开时安装 Service Worker，并缓存页面与两段声音。
+  // 安装完成后，从主屏幕启动即可在飞行模式下使用。
+  (function registerOfflineApp() {
+    var status = document.getElementById('offline-status');
+
+    function updateStatus(message, state) {
+      if (!status) return;
+      status.textContent = message;
+      status.dataset.state = state || '';
+      if (state === 'ready') {
+        setTimeout(function () { status.classList.add('is-hidden'); }, 4200);
+      }
+    }
+
+    if (!('serviceWorker' in navigator)) {
+      updateStatus('当前浏览器不支持离线安装', 'error');
+      return;
+    }
+
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/window/sw.js', { scope: '/window/' })
+        .then(function () { return navigator.serviceWorker.ready; })
+        .then(function () {
+          updateStatus('离线内容已准备好，可添加到主屏幕', 'ready');
+        })
+        .catch(function () {
+          updateStatus('离线内容准备失败，请联网刷新', 'error');
+        });
+    });
+  })();
+
   // ===== 全局状态 =====
   var currentWorld = 'DAY';
   var body = document.body;
