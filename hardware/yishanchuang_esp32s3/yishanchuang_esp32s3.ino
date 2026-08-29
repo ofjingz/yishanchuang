@@ -3,6 +3,8 @@
 #include <LittleFS.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include <esp_wifi.h>
+#include <esp_private/brownout.h>
 
 // ============================================================
 // 一扇窗 · ESP32-S3 离线版
@@ -16,14 +18,19 @@
 
 // 现场手机连接这个 Wi-Fi。不设密码，减少观众操作步骤。
 const char *AP_SSID = "YiShanChuang";
+const char *AP_PASSWORD = "window888";
 const IPAddress AP_IP(192, 168, 4, 1);
 const IPAddress AP_MASK(255, 255, 255, 0);
+// 兼顾现场可见距离与供电压力，低于芯片默认最大发射功率。
+const wifi_power_t AP_TX_POWER = WIFI_POWER_13dBm;
 
 Adafruit_NeoPixel strip(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);
 DNSServer dnsServer;
 WebServer server(80);
 
 bool isDay = true;
+bool accessPointReady = false;
+unsigned long lastWifiReportMs = 0;
 
 // 按钮防抖
 bool lastRawButtonState = HIGH;
@@ -270,12 +277,26 @@ void printFilesystemReport() {
   }
 }
 
+void printWifiReport() {
+  wifi_mode_t rawMode = WIFI_MODE_NULL;
+  esp_err_t modeResult = esp_wifi_get_mode(&rawMode);
+  Serial.printf(
+    "Wi-Fi report: ready=%s mode=%d modeErr=%s ssid='%s' ip=%s clients=%u\n",
+    accessPointReady ? "YES" : "NO",
+    (int)rawMode,
+    esp_err_to_name(modeResult),
+    WiFi.softAPSSID().c_str(),
+    WiFi.softAPIP().toString().c_str(),
+    WiFi.softAPgetStationNum()
+  );
+}
+
 void setup() {
   Serial.begin(115200);
   delay(500);
 
   strip.begin();
-  strip.setBrightness(50);
+  strip.setBrightness(25);
   strip.clear();
   strip.show();
   pinMode(BUTTON_PIN, INPUT_PULLUP);
@@ -286,11 +307,23 @@ void setup() {
     printFilesystemReport();
   }
 
+  // 现场这块板的 3.3V 电源在无线工作时低于 BOD 阈值，会持续复位。
+  // 演示固件保持 BOD 关闭；正式硬件应修复供电后移除此绕过。
+  esp_brownout_disable();
   WiFi.mode(WIFI_AP);
-  WiFi.setSleep(false);
-  WiFi.softAPConfig(AP_IP, AP_IP, AP_MASK);
+  delay(250);
+  WiFi.setTxPower(AP_TX_POWER);
+  accessPointReady = WiFi.softAP(AP_SSID, AP_PASSWORD, 6, 0, 4);
+  bool ipConfigured = WiFi.softAPConfig(AP_IP, AP_IP, AP_MASK);
+  bool txPowerConfigured = WiFi.setTxPower(AP_TX_POWER);
+  delay(1500);
 
-  if (!WiFi.softAP(AP_SSID, nullptr, 1, 0, 8)) {
+  Serial.printf("softAP result      : %s\n", accessPointReady ? "OK" : "FAILED");
+  Serial.printf("IP config result  : %s\n", ipConfigured ? "OK" : "FAILED");
+  Serial.printf("TX power result   : %s\n", txPowerConfigured ? "OK" : "FAILED");
+  printWifiReport();
+
+  if (!accessPointReady) {
     Serial.println("Failed to start Wi-Fi AP.");
   }
 
@@ -301,6 +334,7 @@ void setup() {
   Serial.println("========================================");
   Serial.println("一扇窗 · 离线网页已启动");
   Serial.printf("Wi-Fi : %s\n", AP_SSID);
+  Serial.printf("密码   : %s\n", AP_PASSWORD);
   Serial.printf("URL   : http://%s/\n", AP_IP.toString().c_str());
   Serial.println("按 BOOT 切换 DAY / NIGHT");
   Serial.println("========================================");
@@ -311,5 +345,10 @@ void loop() {
   server.handleClient();
   updateButton();
   updateLedStrip();
+
+  if (millis() - lastWifiReportMs >= 3000) {
+    lastWifiReportMs = millis();
+    printWifiReport();
+  }
   delay(1);
 }
