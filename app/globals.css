@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  background: #0b1220;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0b1220;
+}
+
+.experience-shell,
+.experience-frame {
+  width: 100%;
+  height: 100%;
+}
+
+.experience-shell {
+  position: fixed;
+  inset: 0;
+}
+
+.experience-frame {
+  display: block;
+  border: 0;
+  background: #0b1220;
+}
